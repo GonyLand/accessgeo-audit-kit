@@ -1,0 +1,39 @@
+name: 'AccessGEO Complete Website Audit (SEO + AI Search AgentReady + WCAG 2.2 EAA)'
+description: 'Run deterministic WCAG 2.2 AA (EU EAA/ADA), 2026 AgentReady.org (SSR parity, AI bots, soft-404), and Technical SEO audits on PRs via Apify Pay-Per-Event.'
+author: 'kordata-labs'
+branding:
+  icon: 'shield'
+  color: 'blue'
+inputs:
+  apify-token:
+    description: 'Apify API token (store in repository secrets as APIFY_TOKEN)'
+    required: true
+  url:
+    description: 'Public URL to audit (e.g., staging or production URL)'
+    required: true
+  max-pages:
+    description: 'Max pages to crawl (1-50)'
+    required: false
+    default: '5'
+  min-overall-score:
+    description: 'Fail CI if overall score falls below this threshold (0-100, 0 disables)'
+    required: false
+    default: '0'
+  fail-on-critical-legal:
+    description: 'Fail CI if any CRITICAL_LEGAL_BLOCKER WCAG 2.2 / EU EAA violation is detected'
+    required: false
+    default: 'false'
+  fail-on-ar-read-01:
+    description: 'Fail CI if AgentReady.org AR-READ-01 (JS-free SSR parity) fails'
+    required: false
+    default: 'false'
+outputs:
+  overall-score:
+    description: 'Site average overall score (0-100)'
+  eaa-band:
+    description: 'EU EAA / ADA readiness band'
+  report-url:
+    description: 'Direct link to printable HTML audit report'
+runs:
+  using: 'node20'
+  main: 'src/run-action.mjs'

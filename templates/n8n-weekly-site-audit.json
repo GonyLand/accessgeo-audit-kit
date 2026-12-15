@@ -1,0 +1,43 @@
+{
+  "name": "Weekly EU EAA + AI Search (AgentReady) Website Regression Monitor",
+  "nodes": [
+    {
+      "parameters": { "rule": { "interval": [{ "field": "weeks", "weeksInterval": 1 }] } },
+      "name": "Weekly Schedule",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [240, 300]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.apify.com/v2/acts/kordata-labs~website-seo-geo-wcag-audit/runs?waitForFinish=300",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\"startUrls\": [{\"url\": \"https://your-client-site.com\"}], \"maxPages\": 10, \"probeAiBots\": true, \"trackSinceLastAudit\": true}"
+      },
+      "name": "Run AccessGEO Audit (Apify PPE)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [480, 300]
+    },
+    {
+      "parameters": {
+        "url": "=https://api.apify.com/v2/key-value-stores/{{ $json.data.defaultKeyValueStoreId }}/records/SUMMARY",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth"
+      },
+      "name": "Fetch Summary & sinceLastAudit Diff",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [720, 300]
+    }
+  ],
+  "connections": {
+    "Weekly Schedule": { "main": [[{ "node": "Run AccessGEO Audit (Apify PPE)", "type": "main", "index": 0 }]] },
+    "Run AccessGEO Audit (Apify PPE)": { "main": [[{ "node": "Fetch Summary & sinceLastAudit Diff", "type": "main", "index": 0 }]] }
+  },
+  "meta": { "templateCredsSetupCompleted": false }
+}
